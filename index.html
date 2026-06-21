@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>냉장고를 부탁해 - 스마트 식재료 & 유통기한 관리</title>
+  <meta name="description" content="냉장고 속 식재료의 유통기한을 스마트하게 관리하고 음식물 쓰레기를 줄이는 우리집 냉장고 관리 앱입니다.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background decorative blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <main id="auth-screen" class="screen active">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-wrapper">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 2H19C20.1046 2 21 2.89543 21 4V20C21 21.1046 20.1046 22 19 22H5C3.89543 22 3 21.1046 3 20V4C3 2.89543 3.89543 2 5 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 2V12H3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 12H21" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="8" cy="7" r="1" fill="currentColor"/>
+            <circle cx="16" cy="7" r="1" fill="currentColor"/>
+            <path d="M7 16H9M15 16H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="app-title">냉장고를 부탁해</h1>
+        <p class="app-subtitle">스마트한 식재료 관리 및 유통기한 알림</p>
+      </div>
+
+      <!-- Login Form Panel -->
+      <div id="login-panel" class="auth-panel active">
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">이메일 주소</label>
+            <input type="email" id="login-email" placeholder="example@domain.com" required>
+            <span class="error-msg" id="login-email-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="login-password">비밀번호</label>
+            <input type="password" id="login-password" placeholder="비밀번호를 입력해주세요" required>
+            <span class="error-msg" id="login-password-error"></span>
+          </div>
+          <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">로그인</button>
+        </form>
+        <div class="auth-footer">
+          아직 계정이 없으신가요? <button id="btn-go-register" class="btn-link">회원가입</button>
+        </div>
+      </div>
+
+      <!-- Register Form Panel -->
+      <div id="register-panel" class="auth-panel">
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label for="register-email">이메일 주소</label>
+            <input type="email" id="register-email" placeholder="example@domain.com" required>
+            <span class="error-msg" id="register-email-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="register-password">비밀번호</label>
+            <input type="password" id="register-password" placeholder="영문, 숫자 포함 8자 이상" required>
+            <span class="error-msg" id="register-password-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="register-password-confirm">비밀번호 확인</label>
+            <input type="password" id="register-password-confirm" placeholder="비밀번호를 한 번 더 입력해주세요" required>
+            <span class="error-msg" id="register-password-confirm-error"></span>
+          </div>
+          <button type="submit" id="btn-register-submit" class="btn btn-primary btn-block">회원가입 완료</button>
+        </form>
+        <div class="auth-footer">
+          이미 계정이 있으신가요? <button id="btn-go-login" class="btn-link">로그인</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboard-screen" class="screen">
+    <!-- Header Navigation -->
+    <header class="app-header">
+      <div class="header-container">
+        <div class="header-logo">
+          <svg class="logo-icon-small" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 2H19C20.1046 2 21 2.89543 21 4V20C21 21.1046 20.1046 22 19 22H5C3.89543 22 3 21.1046 3 20V4C3 2.89543 3.89543 2 5 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 2V12H3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 12H21" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="8" cy="7" r="1" fill="currentColor"/>
+            <circle cx="16" cy="7" r="1" fill="currentColor"/>
+          </svg>
+          <span class="logo-text">냉장고를 부탁해</span>
+        </div>
+        
+        <div class="header-user-actions">
+          <div class="user-profile">
+            <div class="avatar-circle">
+              <span id="user-avatar-initial">U</span>
+            </div>
+            <span id="user-display-email" class="user-email">user@example.com</span>
+          </div>
+          <button id="btn-logout" class="btn btn-secondary btn-icon-only" title="로그아웃" aria-label="로그아웃">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="dashboard-container">
+      <!-- STATS OVERVIEW SECTION -->
+      <section class="stats-overview" aria-label="냉장고 현황 요약">
+        <div class="stat-card stat-total">
+          <div class="stat-icon-wrapper bg-blue-soft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-blue"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">보관중인 재료</span>
+            <span id="stat-count-total" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card stat-expired">
+          <div class="stat-icon-wrapper bg-gray-soft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-gray"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">기한 만료</span>
+            <span id="stat-count-expired" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card stat-urgent">
+          <div class="stat-icon-wrapper bg-red-soft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-red"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">임박 (3일 미만)</span>
+            <span id="stat-count-urgent" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card stat-safe">
+          <div class="stat-icon-wrapper bg-green-soft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg text-green"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">여유로움</span>
+            <span id="stat-count-safe" class="stat-value">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROL BAR SECTION -->
+      <section class="control-bar" aria-label="필터 및 검색 도구">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="input-search" placeholder="식재료 이름을 검색해보세요...">
+        </div>
+
+        <div class="filter-actions">
+          <div class="select-wrapper">
+            <select id="select-status-filter" aria-label="유통기한 상태 필터">
+              <option value="all">모든 유통기한 상태</option>
+              <option value="urgent">임박 식재료 (3일 미만)</option>
+              <option value="warning">주의 식재료 (7일 이하)</option>
+              <option value="safe">신선한 식재료</option>
+              <option value="expired">만료된 식재료</option>
+            </select>
+          </div>
+          <button id="btn-add-ingredient-trigger" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            식재료 추가
+          </button>
+        </div>
+      </section>
+
+      <!-- CATEGORY NAV TABS -->
+      <section class="category-tabs-container" aria-label="카테고리 선택">
+        <div class="category-tabs" id="category-tabs-list">
+          <button class="tab-btn active" data-category="all">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-name">전체</span>
+          </button>
+          <button class="tab-btn" data-category="채소">
+            <span class="tab-icon">🥬</span>
+            <span class="tab-name">채소</span>
+          </button>
+          <button class="tab-btn" data-category="육류">
+            <span class="tab-icon">🥩</span>
+            <span class="tab-name">육류</span>
+          </button>
+          <button class="tab-btn" data-category="수산물">
+            <span class="tab-icon">🐟</span>
+            <span class="tab-name">수산물</span>
+          </button>
+          <button class="tab-btn" data-category="과일">
+            <span class="tab-icon">🍎</span>
+            <span class="tab-name">과일</span>
+          </button>
+          <button class="tab-btn" data-category="유제품">
+            <span class="tab-icon">🥛</span>
+            <span class="tab-name">유제품</span>
+          </button>
+          <button class="tab-btn" data-category="소스/장류">
+            <span class="tab-icon">🥫</span>
+            <span class="tab-name">소스/장류</span>
+          </button>
+          <button class="tab-btn" data-category="음료">
+            <span class="tab-icon">🥤</span>
+            <span class="tab-name">음료</span>
+          </button>
+          <button class="tab-btn" data-category="기타">
+            <span class="tab-icon">📦</span>
+            <span class="tab-name">기타</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- INGREDIENTS LIST SECTION -->
+      <section class="ingredients-list-section">
+        <h2 class="section-title">보관중인 식재료 목록</h2>
+        
+        <!-- Ingredients Grid -->
+        <div id="ingredients-grid" class="ingredients-grid">
+          <!-- Dynamically filled with JS -->
+        </div>
+
+        <!-- Empty State View -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="empty-icon"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="empty-title">냉장고가 비어있습니다</h3>
+          <p class="empty-subtitle">우측 상단의 버튼을 눌러 새로운 식재료를 등록해보세요!</p>
+          <button id="btn-add-ingredient-empty" class="btn btn-primary">식재료 첫 등록하기</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 냉장고를 부탁해. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <!-- INGREDIENT ADD / EDIT MODAL -->
+  <div id="ingredient-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">식재료 등록</h2>
+        <button id="btn-modal-close" class="btn-close" aria-label="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="ingredient-form" novalidate>
+        <input type="hidden" id="input-ingredient-id">
+        
+        <div class="form-group">
+          <label for="input-name">식재료 이름 *</label>
+          <input type="text" id="input-name" placeholder="예: 국산 유기농 계란" required>
+          <span class="error-msg" id="input-name-error"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="select-category">카테고리 *</label>
+            <select id="select-category" required>
+              <option value="">카테고리 선택</option>
+              <option value="채소">🥬 채소</option>
+              <option value="육류">🥩 육류</option>
+              <option value="수산물">🐟 수산물</option>
+              <option value="과일">🍎 과일</option>
+              <option value="유제품">🥛 유제품</option>
+              <option value="소스/장류">🥫 소스/장류</option>
+              <option value="음료">🥤 음료</option>
+              <option value="기타">📦 기타</option>
+            </select>
+            <span class="error-msg" id="select-category-error"></span>
+          </div>
+
+          <div class="form-group col-6">
+            <label for="input-quantity">수량 *</label>
+            <div class="quantity-input-wrapper">
+              <button type="button" id="btn-qty-minus" class="qty-btn" aria-label="수량 감소">-</button>
+              <input type="number" id="input-quantity" value="1" min="1" required>
+              <button type="button" id="btn-qty-plus" class="qty-btn" aria-label="수량 증가">+</button>
+            </div>
+            <span class="error-msg" id="input-quantity-error"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-expiry">유통기한 *</label>
+          <input type="date" id="input-expiry" required>
+          <span class="error-msg" id="input-expiry-error"></span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-modal-cancel" class="btn btn-secondary">취소</button>
+          <button type="submit" id="btn-modal-submit" class="btn btn-primary">등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRM DELETE DIALOG -->
+  <div id="confirm-delete-modal" class="modal-overlay">
+    <div class="modal-card modal-confirm">
+      <div class="confirm-icon-wrapper bg-red-soft text-red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon-svg"><circle cx="12" cy="12" r="10"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h2>식재료 삭제</h2>
+      <p id="delete-confirm-text">이 식재료를 냉장고에서 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.</p>
+      <div class="modal-footer">
+        <button id="btn-delete-cancel" class="btn btn-secondary">취소</button>
+        <button id="btn-delete-confirm" class="btn btn-danger">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ingredients.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
